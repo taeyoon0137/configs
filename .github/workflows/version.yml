@@ -2,15 +2,16 @@ name: Version
 
 # Opens or updates the pull request into develop that applies pending changesets.
 #
-# A pull request opened with the default token does not run other workflows. Store a
-# token with contents and pull-requests write access as RELEASE_PR_TOKEN to run the
-# checks, or close and reopen the pull request by hand.
+# GitHub holds pull_request runs for approval when the default token opened the pull
+# request, but always starts workflow_dispatch runs. So this workflow starts the
+# required checks on the pull request branch itself.
 
 on:
   push:
     branches: [develop]
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -26,9 +27,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: pnpm install --frozen-lockfile
-      - uses: changesets/action@8488615a623b1b9c987934bb89eae8af6a946ac1 # v2.1.1
+      - id: version
+        uses: changesets/action@8488615a623b1b9c987934bb89eae8af6a946ac1 # v2.1.1
         with:
           pr-base-branch: develop
           pr-title: "Chore: Version packages"
           commit-message: "Chore: Version packages"
-          github-token: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
+          github-token: ${{ github.token }}
+      - name: Start the required checks
+        if: steps.version.outputs.pr-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.version.outputs.pr-number }}
+        run: |
+          gh workflow run check.yml --ref changeset-release/develop
+          gh workflow run policy.yml --ref changeset-release/develop \
+            -f title="$(gh pr view "$PR" --json title --jq .title)" \
+            -f body="$(gh pr view "$PR" --json body --jq .body)"

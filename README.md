@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/taeyoon0137/configs">
-    <img src="./resources/readme-hero.svg" alt="configs app icon, a gray wrench on white" width="100%" />
+    <img src="./resources/readme-hero.svg" alt="configs app icon, a white wrench on dark gray" width="100%" />
   </a>
 </p>
 

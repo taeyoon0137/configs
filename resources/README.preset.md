@@ -50,6 +50,8 @@ pnpm add -D @taeyoon0137/configs @biomejs/biome @commitlint/cli lint-staged rema
 @taeyoon0137/configs를 설치하고, node_modules/@taeyoon0137/configs/AGENTS.md를 참조해 현재 프로젝트에 적용해줘.
 ```
 
+<a id="옮기기"></a>
+
 `eslint-config-taeyoon`을 쓰고 있었다면 [옮기는 방법](../docs/MIGRATION.md)을 따릅니다.
 
 <a id="역할"></a>

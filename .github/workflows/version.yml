@@ -2,9 +2,9 @@ name: Version
 
 # Opens or updates the pull request into develop that applies pending changesets.
 #
-# A pull request opened with the default token does not run other workflows. Store a
-# token with contents and pull-requests write access as RELEASE_PR_TOKEN to run the
-# checks, or close and reopen the pull request by hand.
+# The checks of a pull request opened with the default token wait for approval: choose
+# "Approve workflows to run" on it. To skip that step, store a token with contents and
+# pull-requests write access as the RELEASE_PR_TOKEN secret.
 
 on:
   push:

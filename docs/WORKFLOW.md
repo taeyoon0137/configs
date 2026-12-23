@@ -26,7 +26,7 @@
 
 1. 배포되는 내용이 바뀌면 PR에 changeset을 함께 넣습니다.
 2. `develop`에 병합하면 Version workflow가 `Chore: Version packages` PR을 열거나 갱신합니다.
-3. 릴리스할 때 이 PR을 병합하고 Release workflow를 직접 실행합니다.
+3. 릴리스할 때 이 PR에서 **Approve workflows to run**을 눌러 검사를 통과시키고 병합한 뒤 Release workflow를 직접 실행합니다.
 4. Release workflow가 패키지를 발행하고, `main`을 `develop`까지 옮긴 뒤 태그와 GitHub Release를 만듭니다.
 
 ## 다른 저장소에 적용하기

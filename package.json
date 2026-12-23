@@ -1,6 +1,6 @@
 {
   "name": "@taeyoon0137/configs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared Biome, Commitlint, lint-staged, Remark and TypeScript configs, with the branch strategy and workflows behind them",
   "license": "MIT",
   "author": "Taeyoon Lee (https://github.com/taeyoon0137)",

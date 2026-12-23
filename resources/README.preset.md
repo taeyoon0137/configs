@@ -8,16 +8,13 @@
 <!-- Hero Image -->
 
 <!--
-  To replace the hero image, add resources/hero.png.
-  For color-scheme-specific images, add resources/hero.light.png and resources/hero.dark.png.
-  JPG files with the same names are also supported.
-  When both a generic hero.png/hero.jpg and color-scheme-specific images exist, the light/dark images are drawn on top of the generic one in their matching mode.
-  Then run pnpm readme:update to embed existing hero images into resources/readme-hero.svg.
+  The hero shows the app icon in resources/icon.svg.
+  To change it, edit resources/readme-hero.preset.svg, then run pnpm readme:update.
 -->
 
 <p align="center">
   <a href="https://github.com/taeyoon0137/configs">
-    <img src="../resources/readme-hero.svg" alt="configs hero image" width="100%" />
+    <img src="../resources/readme-hero.svg" alt="configs app icon, a gray wrench on white" width="100%" />
   </a>
 </p>
 
@@ -34,7 +31,6 @@
 - [🧭 역할](#역할)
 - [📦 사용법](#사용법)
 - [🌿 브랜치와 릴리스](#브랜치와-릴리스)
-- [🔁 eslint-config-taeyoon에서 옮기기](#옮기기)
 - [🛠️ 스크립트](#스크립트)
 - [🗂️ 레포지토리 구성](#레포지토리-구성)
 
@@ -53,6 +49,8 @@ pnpm add -D @taeyoon0137/configs @biomejs/biome @commitlint/cli lint-staged rema
 ```text
 @taeyoon0137/configs를 설치하고, node_modules/@taeyoon0137/configs/AGENTS.md를 참조해 현재 프로젝트에 적용해줘.
 ```
+
+`eslint-config-taeyoon`을 쓰고 있었다면 [옮기는 방법](../docs/MIGRATION.md)을 따릅니다.
 
 <a id="역할"></a>
 
@@ -145,21 +143,6 @@ export { default } from "@taeyoon0137/configs/remark";
 
 `develop`에서 작업 브랜치를 만들고, PR을 squash로 병합하고, 릴리스할 때만 `main`을 fast-forward합니다. 다른 저장소에 적용하는 방법은 [브랜치와 릴리스](../docs/WORKFLOW.md)에 있습니다.
 
-<a id="옮기기"></a>
-
-## 🔁 eslint-config-taeyoon에서 옮기기
-
-| 이전                                 | 이후                                                |
-| :----------------------------------- | :-------------------------------------------------- |
-| `eslint-config-taeyoon`, `/base`     | `@taeyoon0137/configs/biome`                        |
-| `eslint-config-taeyoon/react`        | `@taeyoon0137/configs/biome`, `/biome/react`        |
-| `eslint-config-taeyoon/react-native` | `@taeyoon0137/configs/biome`, `/biome/react-native` |
-| `eslint-config-taeyoon/prettier`     | `@taeyoon0137/configs/biome`                        |
-
-1. `eslint`, `prettier`, `eslint-config-taeyoon`과 각 설정 파일을 지웁니다.
-2. 위의 사용법대로 `biome.json`을 만듭니다.
-3. `biome check --write`로 전체 파일을 한 번 정리하고 별도 커밋으로 남깁니다.
-
 <a id="스크립트"></a>
 
 ## 🛠️ 스크립트
@@ -192,8 +175,10 @@ configs
 │   ├── remark/                 # Markdown 설정
 │   └── typescript/             # tsconfig
 ├── docs/
+│   ├── MIGRATION.md            # eslint-config-taeyoon에서 옮기는 방법
 │   └── WORKFLOW.md             # 브랜치와 릴리스 방식
 ├── resources/
+│   ├── icon.svg                # 앱 아이콘
 │   ├── README.preset.md        # README의 원본
 │   ├── readme-hero.preset.svg  # 히어로 이미지의 원본
 │   └── readme-hero.svg         # 생성된 히어로 이미지

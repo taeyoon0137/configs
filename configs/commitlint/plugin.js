@@ -44,7 +44,9 @@ const NON_LATIN = /(?!\p{Script=Latin})\p{Letter}/u;
 function currentBranch() {
   if (process.env.GITHUB_ACTIONS) return process.env.GITHUB_HEAD_REF ?? "";
   try {
-    return execFileSync("git", ["branch", "--show-current"], { encoding: "utf8" }).trim();
+    // Outside a repository Git prints an error that is not the caller's concern.
+    const stdio = ["ignore", "pipe", "ignore"];
+    return execFileSync("git", ["branch", "--show-current"], { encoding: "utf8", stdio }).trim();
   } catch {
     return "";
   }

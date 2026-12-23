@@ -8,6 +8,16 @@ name: Policy
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
+  # The Version workflow starts this for its pull request.
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Pull request title
+        type: string
+        required: true
+      body:
+        description: Pull request body
+        type: string
   workflow_call:
     inputs:
       style:
@@ -38,7 +48,7 @@ jobs:
       # The title and body become the squash commit message.
       - name: Check branch name, title and body
         env:
-          TITLE: ${{ github.event.pull_request.title }}
-          BODY: ${{ github.event.pull_request.body }}
+          TITLE: ${{ inputs.title || github.event.pull_request.title }}
+          BODY: ${{ inputs.body || github.event.pull_request.body }}
           CONFIG: ${{ inputs.style == 'conventional' && 'configs/commitlint/conventional.js' || 'configs/commitlint/index.js' }}
         run: printf '%s\n\n%s\n' "$TITLE" "$BODY" | pnpm exec commitlint --config "$CONFIG" --verbose

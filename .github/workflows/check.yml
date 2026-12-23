@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [develop]
+  # The Version workflow starts this for its pull request.
+  workflow_dispatch:
 
 permissions:
   contents: read

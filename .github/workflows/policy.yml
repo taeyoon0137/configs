@@ -8,22 +8,18 @@ name: Policy
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
-  # The Version workflow starts this for its pull request.
-  workflow_dispatch:
-    inputs:
-      title:
-        description: Pull request title
-        type: string
-        required: true
-      body:
-        description: Pull request body
-        type: string
   workflow_call:
     inputs:
       style:
         description: '"default" for "Feat: Add x", "conventional" for "feat: add x"'
         type: string
         default: default
+      title:
+        description: Pull request title, when the caller does not run on pull_request
+        type: string
+      body:
+        description: Pull request body, when the caller does not run on pull_request
+        type: string
 
 permissions:
   contents: read

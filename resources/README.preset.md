@@ -92,6 +92,8 @@ pnpm add -D @taeyoon0137/configs @biomejs/biome @commitlint/cli lint-staged rema
 
 import는 스타일, 프레임워크, `react-*`, 네이티브, Node.js, 패키지, `@/**`, `./`, `../`, 타입 순서로 정렬합니다.
 
+Git이 무시하는 파일을 함께 제외하므로 프로젝트에 `.gitignore`가 있어야 합니다.
+
 `biome/comments`는 Taeyoon Lee의 MIT 라이선스 헤더를 요구하므로 개인 저장소에서만 씁니다. Biome의 JavaScript 플러그인은 아직 Developer Preview이며, 위반을 알려 주기만 하고 고치지는 않습니다.
 
 ### Commitlint

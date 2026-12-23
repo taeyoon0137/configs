@@ -3,17 +3,15 @@ name: Version
 # Opens or updates the pull request into develop that applies pending changesets.
 #
 # GitHub holds pull_request runs for approval when the default token opened the pull
-# request, but always starts workflow_dispatch runs. So this workflow starts the
-# required checks on the pull request branch itself.
+# request. So this workflow checks that commit itself and records the results as
+# commit statuses, which count as the required checks.
 
 on:
   push:
     branches: [develop]
 
 permissions:
-  actions: write
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: version
@@ -23,6 +21,13 @@ jobs:
   version:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      sha: ${{ steps.pull-request.outputs.sha }}
+      title: ${{ steps.pull-request.outputs.title }}
+      body: ${{ steps.pull-request.outputs.body }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
@@ -34,13 +39,56 @@ jobs:
           pr-title: "Chore: Version packages"
           commit-message: "Chore: Version packages"
           github-token: ${{ github.token }}
-      - name: Start the required checks
+      - name: Read the pull request
+        id: pull-request
         if: steps.version.outputs.pr-number != ''
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ steps.version.outputs.pr-number }}
         run: |
-          gh workflow run check.yml --ref changeset-release/develop
-          gh workflow run policy.yml --ref changeset-release/develop \
-            -f title="$(gh pr view "$PR" --json title --jq .title)" \
-            -f body="$(gh pr view "$PR" --json body --jq .body)"
+          end="end-$(uuidgen)"
+          gh pr view "$PR" --json headRefOid,title,body --jq "
+            \"sha=\(.headRefOid)\",
+            \"title=\(.title)\",
+            \"body<<$end\", .body, \"$end\"
+          " >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: version
+    if: needs.version.outputs.sha != ''
+    uses: ./.github/workflows/check.yml
+    with:
+      ref: ${{ needs.version.outputs.sha }}
+
+  policy:
+    needs: version
+    if: needs.version.outputs.sha != ''
+    uses: ./.github/workflows/policy.yml
+    with:
+      title: ${{ needs.version.outputs.title }}
+      body: ${{ needs.version.outputs.body }}
+
+  report:
+    needs: [version, check, policy]
+    if: always() && needs.version.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Record the results on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.version.outputs.sha }}
+          CHECK: ${{ needs.check.result }}
+          POLICY: ${{ needs.policy.result }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          report() {
+            state=failure
+            if [ "$2" = success ]; then state=success; fi
+            gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
+              -f context="$1" -f state="$state" -f description="Version workflow: $2" -f target_url="$URL"
+          }
+          report check "$CHECK"
+          report policy "$POLICY"

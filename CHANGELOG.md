@@ -1,5 +1,11 @@
 # @taeyoon0137/configs
 
+## 0.1.2
+
+### Patch Changes
+
+- 1395194: Update the guide wording in the README and move the `eslint-config-taeyoon` migration steps to `docs/MIGRATION.md`.
+
 ## 0.1.1
 
 ### Patch Changes

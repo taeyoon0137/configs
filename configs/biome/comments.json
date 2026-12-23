@@ -1,0 +1,6 @@
+{
+  "plugins": [
+    { "path": "./rules/useLicenseHeader.js", "resolutionKind": "config" },
+    { "path": "./rules/useDocHeading.js", "resolutionKind": "config" }
+  ]
+}

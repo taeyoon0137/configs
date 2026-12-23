@@ -1,0 +1,1 @@
+{ "extends": ["@taeyoon0137/configs/biome", "@taeyoon0137/configs/biome/comments"] }

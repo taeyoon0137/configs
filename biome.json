@@ -1,0 +1,7 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "extends": ["./configs/biome/base.json", "./configs/biome/comments.json"],
+  "files": {
+    "includes": ["!test/fixtures"]
+  }
+}

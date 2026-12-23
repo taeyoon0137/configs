@@ -1,0 +1,12 @@
+{
+  "extends": ["./base.json"],
+  "linter": {
+    "domains": { "react": "recommended" },
+    "rules": {
+      "correctness": {
+        "useExhaustiveDependencies": "off",
+        "useHookAtTopLevel": "error"
+      }
+    }
+  }
+}

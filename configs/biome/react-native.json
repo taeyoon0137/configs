@@ -1,0 +1,6 @@
+{
+  "extends": ["./react.json"],
+  "linter": {
+    "domains": { "reactNative": "recommended" }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "name": "@taeyoon0137/configs",
+  "version": "0.0.0",
+  "description": "Shared Biome, Commitlint, lint-staged, Remark and TypeScript configs, with the branch strategy and workflows behind them",
+  "license": "MIT",
+  "author": "Taeyoon Lee (https://github.com/taeyoon0137)",
+  "homepage": "https://github.com/taeyoon0137/configs#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taeyoon0137/configs.git"
+  },
+  "type": "module",
+  "keywords": ["biome", "commitlint", "config", "lint-staged", "remark", "tsconfig"],
+  "exports": {
+    "./biome": "./configs/biome/base.json",
+    "./biome/comments": "./configs/biome/comments.json",
+    "./biome/react": "./configs/biome/react.json",
+    "./biome/react-native": "./configs/biome/react-native.json",
+    "./commitlint": "./configs/commitlint/index.js",
+    "./commitlint/conventional": "./configs/commitlint/conventional.js",
+    "./lint-staged": "./configs/lint-staged/index.js",
+    "./remark": "./configs/remark/index.js",
+    "./tsconfig": "./configs/typescript/base.json",
+    "./tsconfig/node": "./configs/typescript/node.json",
+    "./tsconfig/react": "./configs/typescript/react.json",
+    "./tsconfig/react-native": "./configs/typescript/react-native.json",
+    "./package.json": "./package.json"
+  },
+  "files": ["AGENTS.md", "CHANGELOG.md", "configs", "docs"],
+  "scripts": {
+    "changeset": "changeset",
+    "format": "biome check --write && remark --output --quiet .",
+    "lint": "biome ci --error-on-warnings && remark --frail --quiet .",
+    "prepare": "husky || true",
+    "readme:update": "./scripts/readme_update.sh",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@commitlint/config-conventional": "^21.3.0",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-lint-no-undefined-references": "^5.0.2",
+    "remark-preset-lint-recommended": "^7.0.1",
+    "remark-validate-links": "^13.1.0",
+    "string-width": "^9.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@changesets/cli": "3.2.0",
+    "@commitlint/cli": "21.3.0",
+    "@types/node": "24.19.5",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
+    "remark-cli": "12.0.1",
+    "typescript": "7.1.2"
+  },
+  "peerDependencies": {
+    "@biomejs/biome": ">=2.6.0 <3",
+    "@commitlint/cli": ">=21",
+    "lint-staged": ">=16",
+    "remark-cli": ">=12",
+    "typescript": ">=5.7"
+  },
+  "peerDependenciesMeta": {
+    "@biomejs/biome": { "optional": true },
+    "@commitlint/cli": { "optional": true },
+    "lint-staged": { "optional": true },
+    "remark-cli": { "optional": true },
+    "typescript": { "optional": true }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

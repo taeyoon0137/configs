@@ -1,0 +1,1 @@
+{ "extends": "@taeyoon0137/configs/tsconfig", "files": ["base.ts"] }

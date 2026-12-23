@@ -1,0 +1,63 @@
+name: Release
+
+# Run by hand after the version pull request is merged. Publishes to npm, then
+# fast-forwards main to develop, tags the commit and creates a GitHub Release.
+# Every step can run again after a failure.
+#
+# npm authentication is trusted publishing: register this file as the trusted
+# publisher of @taeyoon0137/configs on npmjs.com.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - run: pnpm install --frozen-lockfile
+      - name: Verify the release can proceed
+        run: |
+          if [ -n "$(find .changeset -name '*.md' ! -name README.md)" ]; then
+            echo "::error::Changesets are pending. Merge the version pull request first."
+            exit 1
+          fi
+          git merge-base --is-ancestor origin/main HEAD || {
+            echo "::error::main has commits that are not on develop; cannot fast-forward."
+            exit 1
+          }
+      - run: pnpm lint
+      - run: pnpm test
+      - name: Read the version
+        id: package
+        run: echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: Publish to npm
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          if [ -n "$(npm view "@taeyoon0137/configs@$VERSION" version 2>/dev/null)" ]; then
+            echo "$VERSION is already on npm."
+          else
+            npm publish
+          fi
+      - name: Fast-forward main, tag and create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.package.outputs.version }}
+        run: |
+          git push origin HEAD:refs/heads/main
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

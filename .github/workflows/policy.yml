@@ -1,0 +1,44 @@
+name: Policy
+
+# Checks the base branch, branch name, title and body of a pull request.
+#
+# Other repositories call this workflow at a release tag. It runs the rules from
+# its own commit of this repository, so the caller needs no Node.js or package.json.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  workflow_call:
+    inputs:
+      style:
+        description: '"default" for "Feat: Add x", "conventional" for "feat: add x"'
+        type: string
+        default: default
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reject pull requests into main
+        if: github.base_ref == 'main'
+        run: |
+          echo "::error::main is updated only by a release. Open the pull request against develop."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - run: pnpm install --frozen-lockfile
+      # The title and body become the squash commit message.
+      - name: Check branch name, title and body
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          CONFIG: ${{ inputs.style == 'conventional' && 'configs/commitlint/conventional.js' || 'configs/commitlint/index.js' }}
+        run: printf '%s\n\n%s\n' "$TITLE" "$BODY" | pnpm exec commitlint --config "$CONFIG" --verbose
